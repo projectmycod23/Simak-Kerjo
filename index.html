@@ -814,7 +814,59 @@
                 </div>
             </div>
 
-            <!-- TAB 8: ARSIP GOOGLE DRIVE (ADMIN UTAMA & ADMIN KAPUS) -->
+            <!-- TAB 8: TUPOKSI & INTEGRASI PEGAWAI (SEBELUM ARSIP DRIVE) -->
+            <div x-show="activeTab === 'tupoksi'" class="space-y-4">
+                <div class="bg-white dark:bg-slate-900 dark:border-slate-800 rounded-3xl border border-slate-200 shadow-lg p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="font-black text-slate-900 dark:text-white text-base flex items-center gap-2">
+                                <i class="fa-solid fa-diagram-project text-emerald-600"></i> Tupoksi & Peran Integrasi Pegawai
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Uraian tugas pokok, fungsi utama, dan tugas integrasi lintas program/klaster</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="text" x-model="searchTupoksi" placeholder="Cari nama, profesi, tupoksi, atau integrasi..." class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs w-full sm:w-64">
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white uppercase text-[10px] tracking-wider">
+                                    <th class="p-3 font-extrabold">No</th>
+                                    <th class="p-3 font-extrabold">Nama & Profesi</th>
+                                    <th class="p-3 font-extrabold">Tupoksi Utama</th>
+                                    <th class="p-3 font-extrabold">Tugas Integrasi / Klaster</th>
+                                    <th x-show="userRole === 'admin'" class="p-3 font-extrabold text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                <template x-for="(emp, idx) in filteredTupoksiPegawai" :key="emp.nip + '-tupoksi-' + idx">
+                                    <tr class="hover:bg-emerald-50/50 dark:hover:bg-slate-800/60 transition align-top">
+                                        <td class="p-3 font-bold text-slate-500" x-text="idx + 1"></td>
+                                        <td class="p-3 min-w-[180px]">
+                                            <p class="font-extrabold text-slate-900 dark:text-white" x-text="emp.nama"></p>
+                                            <p class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400" x-text="emp.profesi + (emp.jabatan && emp.jabatan !== '-' ? ' • ' + emp.jabatan : '')"></p>
+                                        </td>
+                                        <td class="p-3 whitespace-pre-line text-slate-700 dark:text-slate-200 leading-relaxed" x-text="emp.tupoksi || '-'"></td>
+                                        <td class="p-3 whitespace-pre-line text-slate-700 dark:text-slate-200 leading-relaxed" x-text="emp.integrasi || '-'"></td>
+                                        <td x-show="userRole === 'admin'" class="p-3 text-center whitespace-nowrap">
+                                            <button @click="openModalSpecific(emp, 'tupoksi')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-[11px] font-bold transition">
+                                                <i class="fa-solid fa-pen mr-1"></i> Edit
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </template>
+                                <tr x-show="filteredTupoksiPegawai.length === 0">
+                                    <td :colspan="userRole === 'admin' ? 5 : 4" class="p-6 text-center text-slate-400 italic">Tidak ada data tupoksi pegawai yang cocok.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 9: ARSIP GOOGLE DRIVE (ADMIN UTAMA & ADMIN KAPUS) -->
             <div x-show="activeTab === 'drive' && (userRole === 'admin' || userRole === 'export_viewer')" class="space-y-4">
                 <div class="bg-white dark:bg-slate-900 dark:border-slate-800 rounded-3xl border border-slate-200 shadow-lg p-6 space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b dark:border-slate-800 pb-4">
@@ -1245,391 +1297,18 @@
                             </div>
                         </template>
 
-                        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-                            <button type="button" @click="openSpecificModal = false" class="bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold px-4 py-2 rounded-xl transition">Batal</button>
-                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-5 py-2 rounded-xl transition shadow-sm flex items-center gap-1.5">
-                                <i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <!-- MODAL TAMBAH PEGAWAI BARU (LENGKAP KOLOM B s.d. AL) -->
-            <div x-show="openAddModal" x-cloak class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-                <div @click.away="openAddModal = false" class="bg-white dark:bg-slate-900 dark:border-slate-800 rounded-3xl shadow-2xl max-w-4xl w-full overflow-hidden border border-slate-200 transition-colors duration-200">
-                    <div class="bg-emerald-700 text-white p-5 flex justify-between items-center">
-                        <div class="flex items-center gap-3">
-                            <div class="bg-emerald-800 p-2.5 rounded-2xl text-white shadow-md">
-                                <i class="fa-solid fa-user-plus"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-sm">Tambah Data Pegawai Baru (Lengkap Kolom B s.d. AL)</h3>
-                                <p class="text-[11px] text-emerald-100">Semua kolom otomatis tersimpan ke baris baru Google Spreadsheet</p>
-                            </div>
-                        </div>
-                        <button @click="openAddModal = false" class="text-emerald-200 hover:text-white p-1 transition"><i class="fa-solid fa-xmark text-xl"></i></button>
-                    </div>
-
-                    <form @submit.prevent="saveNewEmployee()" class="p-6 space-y-4 text-xs max-h-[78vh] overflow-y-auto">
-                        <div class="bg-slate-50 dark:bg-slate-800/60 dark:border-slate-700 p-4 rounded-2xl border border-slate-200 space-y-3">
-                            <h4 class="font-bold text-slate-800 dark:text-white border-b dark:border-slate-700 pb-1 flex items-center gap-1.5"><i class="fa-solid fa-user text-emerald-600"></i> I. Identitas, Dokumen, & Kontak (Kolom B - K, P - R)</h4>
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <!-- Form Tupoksi & Integrasi -->
+                        <template x-if="activeSection === 'tupoksi'">
+                            <div class="space-y-3">
                                 <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap & Gelar (Kolom B) *</label>
-                                    <input type="text" x-model="newEmp.nama" placeholder="Contoh: dr. Ahmad Subagyo" required class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
+                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Uraian Tupoksi Utama</label>
+                                    <textarea rows="4" x-model="editForm.tupoksi" placeholder="Tuliskan tugas pokok dan fungsi utama pegawai..." class="w-full bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2.5 text-xs"></textarea>
                                 </div>
                                 <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Tempat, Tanggal Lahir (Kolom C & D)</label>
-                                    <input type="text" x-model="newEmp.ttl" placeholder="Yogyakarta, 12 Mei 1985" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Jenis Kelamin (Kolom E)</label>
-                                    <select x-model="newEmp.jk" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                        <option value="L">Laki-laki</option>
-                                        <option value="P">Perempuan</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">No. Karpeg (Kolom F)</label>
-                                    <input type="text" x-model="newEmp.karpeg" placeholder="K-091234" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">NIP (Kolom G) *</label>
-                                    <input type="text" x-model="newEmp.nip" placeholder="19850512..." required class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">NIK (Kolom H)</label>
-                                    <input type="text" x-model="newEmp.nik" placeholder="340401..." class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">NPWP (Kolom I)</label>
-                                    <input type="text" x-model="newEmp.npwp" placeholder="12.345.678.9-541.000" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Agama (Kolom J)</label>
-                                    <select x-model="newEmp.agama" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                        <option value="Islam">Islam</option>
-                                        <option value="Kristen">Kristen</option>
-                                        <option value="Katolik">Katolik</option>
-                                        <option value="Hindu">Hindu</option>
-                                        <option value="Buddha">Buddha</option>
-                                        <option value="Konghucu">Konghucu</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">No. HP / WhatsApp (Kolom Q)</label>
-                                    <input type="text" x-model="newEmp.hp" placeholder="08123456789" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Email (Kolom R)</label>
-                                    <input type="email" x-model="newEmp.email" placeholder="nama@jogjakota.go.id" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div class="md:col-span-3">
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Alamat Domisili (Kolom K)</label>
-                                    <input type="text" x-model="newEmp.alamat" placeholder="Jl. Umbulharjo..." class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
+                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Tugas Integrasi / Lintas Program / Klaster</label>
+                                    <textarea rows="3" x-model="editForm.integrasi" placeholder="Contoh: PJ Klaster 2, Koordinator Mutu, Tim PPI, Bendahara..." class="w-full bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2.5 text-xs"></textarea>
                                 </div>
                             </div>
-                        </div>
-
-                        <div class="bg-emerald-50/50 dark:bg-emerald-950/30 dark:border-emerald-900/50 p-4 rounded-2xl border border-emerald-100 space-y-3">
-                            <h4 class="font-bold text-emerald-900 dark:text-emerald-300 border-b dark:border-emerald-900/60 pb-1 flex items-center gap-1.5"><i class="fa-solid fa-briefcase text-emerald-600"></i> II. Status, Profesi, TMT, & Nomor SK (Kolom L - V)</h4>
-                            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Status (Kolom L)</label>
-                                    <select x-model="newEmp.status" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                        <option value="PNS">PNS</option>
-                                        <option value="PPPK">PPPK</option>
-                                        <option value="PPPK PW">PPPK PW</option>
-                                        <option value="Non-ASN">Non-ASN</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Profesi (Kolom M) *</label>
-                                    <input type="text" x-model="newEmp.profesi" placeholder="Dokter / Perawat / Bidan" required class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Jabatan (Kolom N)</label>
-                                    <input type="text" x-model="newEmp.jabatan" placeholder="Dokter Ahli Muda" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Pangkat/Gol (Kolom O)</label>
-                                    <input type="text" x-model="newEmp.pangkat" placeholder="Penata / III/c" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">TMT CPNS (Kolom S)</label>
-                                    <input type="date" x-model="newEmp.tmtCpns" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">TMT PNS (Kolom T)</label>
-                                    <input type="date" x-model="newEmp.tmtPns" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">TMT Pangkat Terakhir (Kolom U)</label>
-                                    <input type="date" x-model="newEmp.tmtPangkat" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">TMT Jabatan (Kolom V)</label>
-                                    <input type="date" x-model="newEmp.tmtJabatan" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">No. SK CPNS</label>
-                                    <input type="text" x-model="newEmp.noSkCpns" placeholder="Nomor SK CPNS" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">No. SK PNS</label>
-                                    <input type="text" x-model="newEmp.noSkPns" placeholder="Nomor SK PNS" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-emerald-800 dark:text-emerald-300 mb-1">No. SK Pangkat Terakhir</label>
-                                    <input type="text" x-model="newEmp.noSkPangkat" placeholder="Nomor SK Pangkat Terakhir" class="w-full bg-white dark:bg-slate-900 dark:border-emerald-600/70 dark:text-white border border-emerald-300 rounded-xl p-2 text-xs font-semibold">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">No. SK Jabatan</label>
-                                    <input type="text" x-model="newEmp.noSkJabatan" placeholder="Nomor SK Jabatan" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="bg-blue-50/50 dark:bg-blue-950/30 dark:border-blue-900/50 p-4 rounded-2xl border border-blue-100 space-y-3">
-                            <h4 class="font-bold text-blue-900 dark:text-blue-300 border-b dark:border-blue-900/60 pb-1 flex items-center gap-1.5"><i class="fa-solid fa-id-card-clip text-blue-600"></i> III. Legalitas SIP/STR & Hak Cuti (Kolom W - AB)</h4>
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">No. SIP (Kolom W)</label>
-                                    <input type="text" x-model="newEmp.noSip" placeholder="SIP-3404/..." class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Exp. SIP (Kolom X)</label>
-                                    <input type="text" x-model="newEmp.expSip" placeholder="YYYY-MM-DD atau -" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Kuota Cuti Tahunan (Kolom AA)</label>
-                                    <input type="number" x-model="newEmp.kuotaCuti" min="0" max="24" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">No. STR (Kolom Y)</label>
-                                    <input type="text" x-model="newEmp.noStr" placeholder="STR-3404/..." class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Exp. STR (Kolom Z)</label>
-                                    <input type="text" x-model="newEmp.expStr" placeholder="Seumur Hidup / YYYY-MM-DD" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Cuti Terpakai (Kolom AB)</label>
-                                    <input type="number" x-model="newEmp.cutiTerpakai" min="0" max="24" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="bg-purple-50/50 dark:bg-purple-950/30 dark:border-purple-900/50 p-4 rounded-2xl border border-purple-100 space-y-3">
-                            <h4 class="font-bold text-purple-900 dark:text-purple-300 border-b dark:border-purple-900/60 pb-1 flex items-center gap-1.5"><i class="fa-solid fa-award text-purple-600"></i> IV. Satyalancana, PAK, Formasi, & Pelatihan (Kolom AC - AL)</h4>
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Piagam 10 Thn (Kolom AC)</label>
-                                    <input type="text" x-model="newEmp.piagam10" placeholder="No. Piagam 10 Thn" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Piagam 20 Thn (Kolom AD)</label>
-                                    <input type="text" x-model="newEmp.piagam20" placeholder="No. Piagam 20 Thn" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Piagam 30 Thn (Kolom AE)</label>
-                                    <input type="text" x-model="newEmp.piagam30" placeholder="No. Piagam 30 Thn" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">PAK Pangkat (Kolom AF)</label>
-                                    <input type="text" x-model="newEmp.pakPangkat" placeholder="0" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Target PAK Pangkat (Kolom AG)</label>
-                                    <input type="text" x-model="newEmp.targetPakPangkat" placeholder="0" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Formasi Jabatan (Kolom AJ)</label>
-                                    <select x-model="newEmp.formasiJabatan" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                        <option value="Tersedia">Tersedia</option>
-                                        <option value="Penuh">Penuh</option>
-                                        <option value="Kosong">Kosong</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">PAK Jabatan (Kolom AH)</label>
-                                    <input type="text" x-model="newEmp.pakJabatan" placeholder="0" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Target PAK Jabatan (Kolom AI)</label>
-                                    <input type="text" x-model="newEmp.targetPakJabatan" placeholder="0" class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Link Folder Arsip (Kolom AK)</label>
-                                    <input type="text" x-model="newEmp.linkFolder" placeholder="https://drive.google.com/..." class="w-full bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                            </div>
-                            <div class="pt-2 border-t border-purple-200/60 dark:border-purple-900/60">
-                                <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Tambah Pelatihan Awal (Opsional - Kolom AL)</label>
-                                <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
-                                    <input type="text" x-model="newEmp.training.nama" placeholder="Nama Pelatihan" class="bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                    <input type="text" x-model="newEmp.training.penyelenggara" placeholder="Yang Mengadakan" class="bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                    <div class="grid grid-cols-2 gap-1">
-                                        <input type="date" x-model="newEmp.training.tglMulai" title="Tanggal Mulai" class="bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-[11px]">
-                                        <input type="date" x-model="newEmp.training.tglSelesai" title="Tanggal Selesai" class="bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-[11px]">
-                                    </div>
-                                    <input type="number" step="0.5" x-model="newEmp.training.jpl" placeholder="Jumlah JPL" class="bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                    <input type="number" step="0.1" x-model="newEmp.training.skp" placeholder="Jumlah SKP" class="bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-                            <button type="button" @click="openAddModal = false" class="bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold px-4 py-2 rounded-xl hover:bg-slate-300 transition">Batal</button>
-                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-5 py-2 rounded-xl transition shadow-sm flex items-center gap-1.5">
-                                <i class="fa-solid fa-floppy-disk"></i> Simpan Pegawai Baru
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <!-- MODAL PENGATURAN LOGO & NAMA INSTANSI -->
-            <div x-show="openLogoModal" x-cloak class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-                <div @click.away="openLogoModal = false" class="bg-white dark:bg-slate-900 dark:border-slate-800 rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 transition-colors duration-200">
-                    <div class="bg-emerald-700 text-white p-5 flex justify-between items-center">
-                        <div class="flex items-center gap-3">
-                            <div class="bg-emerald-800 p-2.5 rounded-2xl text-white shadow-md">
-                                <i class="fa-solid fa-image text-xl"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-sm">Pengaturan Logo & Identitas Aplikasi</h3>
-                                <p class="text-[11px] text-emerald-100">Kustomisasi ikon header & nama instansi</p>
-                            </div>
-                        </div>
-                        <button @click="openLogoModal = false" class="text-emerald-100 hover:text-white p-1 transition"><i class="fa-solid fa-xmark text-xl"></i></button>
-                    </div>
-
-                    <form @submit.prevent="saveLogoSettings()" class="p-6 space-y-4 text-xs">
-                        <div>
-                            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Aplikasi / Instansi</label>
-                            <input type="text" x-model="tempAppName" required class="w-full bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2.5 text-xs">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Subjudul / Wilayah Kerja</label>
-                            <input type="text" x-model="tempAppSubtitle" required class="w-full bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2.5 text-xs">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Tipe Logo Header</label>
-                            <select x-model="tempLogoType" class="w-full bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2.5 text-xs font-semibold">
-                                <option value="icon">Ikon FontAwesome (Contoh: fa-solid fa-hospital-user)</option>
-                                <option value="emoji">Emoji (Contoh: 🏥, 🩺, 👨‍⚕️)</option>
-                                <option value="image">URL Gambar / Logo (.png / .jpg)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Tautan / Nilai Logo</label>
-                            <input type="text" x-model="tempLogoValue" placeholder="fa-solid fa-hospital-user atau https://.../logo.png" required class="w-full bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2.5 text-xs font-mono">
-                            <p class="text-[10px] text-slate-400 mt-1">Isi nama ikon, emoji, atau tautan gambar berformat <strong>.png</strong>.</p>
-                        </div>
-
-                        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-                            <button type="button" @click="openLogoModal = false" class="bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold px-4 py-2 rounded-xl hover:bg-slate-300 transition">Batal</button>
-                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-5 py-2 rounded-xl transition shadow-sm flex items-center gap-1.5">
-                                <i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan Logo
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <!-- MODAL PENGATURAN AKSES LOGIN -->
-            <div x-show="openSettingsModal" x-cloak class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-                <div @click.away="openSettingsModal = false" class="bg-white dark:bg-slate-900 dark:border-slate-800 rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 transition-colors duration-200">
-                    <div class="bg-slate-900 dark:bg-slate-950 text-white p-5 flex justify-between items-center">
-                        <div class="flex items-center gap-3">
-                            <div class="bg-emerald-600 p-2.5 rounded-2xl text-white shadow-md">
-                                <i class="fa-solid fa-key"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-sm">Pengaturan Akses Login</h3>
-                                <p class="text-[11px] text-slate-300">Ubah Kredensial Admin & Pengguna</p>
-                            </div>
-                        </div>
-                        <button @click="openSettingsModal = false" class="text-slate-400 hover:text-white p-1 transition"><i class="fa-solid fa-xmark text-xl"></i></button>
-                    </div>
-
-                    <form @submit.prevent="saveSettings()" class="p-6 space-y-4 text-xs">
-                        <div class="bg-emerald-50 dark:bg-emerald-950/50 dark:border-emerald-900 border border-emerald-200 rounded-xl p-2.5 text-[11px] text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
-                            <i class="fa-solid fa-cloud text-emerald-600"></i>
-                            <span>Perubahan akses otomatis tersinkron ke Google Sheets & berlaku di semua komputer.</span>
-                        </div>
-                        <div class="space-y-2.5">
-                            <p class="font-bold text-slate-700 dark:text-slate-300">1. Admin Utama (Semua Akses)</p>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                <div>
-                                    <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">Username Admin</label>
-                                    <input type="text" x-model="newUsername" required class="w-full bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">Password Baru</label>
-                                    <div class="relative">
-                                        <input :type="showNewPassword ? 'text' : 'password'" x-model="newPassword" required class="w-full bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 pr-8 text-xs">
-                                        <button type="button" @click="showNewPassword = !showNewPassword" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600">
-                                            <i class="fa-solid text-[11px]" :class="showNewPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">Konfirmasi Password</label>
-                                    <div class="relative">
-                                        <input :type="showConfirmPassword ? 'text' : 'password'" x-model="confirmPassword" required class="w-full bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 pr-8 text-xs">
-                                        <button type="button" @click="showConfirmPassword = !showConfirmPassword" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600">
-                                            <i class="fa-solid text-[11px]" :class="showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-3">
-                            <div>
-                                <p class="font-bold text-slate-700 dark:text-slate-300 mb-1">2. Admin Kapus (Unduh PDF, Lihat, & Akses Link Drive)</p>
-                                <div class="grid grid-cols-2 gap-2">
-                                    <div>
-                                        <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">Username Admin Kapus</label>
-                                        <input type="text" x-model="newExporterUser" class="w-full bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                    </div>
-                                    <div>
-                                        <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">Password Admin Kapus</label>
-                                        <div class="relative">
-                                            <input :type="showExporterPassword ? 'text' : 'password'" x-model="newExporterPass" class="w-full bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 pr-8 text-xs">
-                                            <button type="button" @click="showExporterPassword = !showExporterPassword" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600">
-                                                <i class="fa-solid text-[11px]" :class="showExporterPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div>
-                                <p class="font-bold text-slate-700 dark:text-slate-300 mb-1">3. Pegawai (Hanya Lihat Data)</p>
-                                <div class="grid grid-cols-2 gap-2">
-                                    <div>
-                                        <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">Username Pegawai</label>
-                                        <input type="text" x-model="newViewerUser" class="w-full bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 text-xs">
-                                    </div>
-                                    <div>
-                                        <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">Password Pegawai</label>
-                                        <div class="relative">
-                                            <input :type="showViewerPassword ? 'text' : 'password'" x-model="newViewerPass" class="w-full bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-white border border-slate-200 rounded-xl p-2 pr-8 text-xs">
-                                            <button type="button" @click="showViewerPassword = !showViewerPassword" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600">
-                                                <i class="fa-solid text-[11px]" :class="showViewerPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <template x-if="settingsMsg">
-                            <p class="text-[11px] font-semibold" :class="settingsSuccess ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'" x-text="settingsMsg"></p>
                         </template>
 
                         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
@@ -1680,9 +1359,9 @@
                 savedAdminUser: 'Simak',
                 savedAdminPass: 'Rahasia29317!',
                 savedExporterUser: 'Simak',
-                savedExporterPass: 'Kerjo1234567',
+                savedExporterPass: 'Kerjo12345678',
                 newExporterUser: 'Simak',
-                newExporterPass: 'Kerjo1234567',
+                newExporterPass: 'Kerjo12345678',
                 savedViewerUser: 'Simak',
                 savedViewerPass: 'Simak 1234567',
                 newViewerUser: 'Simak',
@@ -1752,6 +1431,7 @@
                     { id: 'cuti', name: 'Hak Cuti', icon: 'fa-solid fa-calendar-days' },
                     { id: 'satya', name: 'Satyalancana', icon: 'fa-solid fa-award' },
                     { id: 'pelatihan', name: 'Pelatihan', icon: 'fa-solid fa-graduation-cap' },
+                    { id: 'tupoksi', name: 'Tupoksi & Integrasi', icon: 'fa-solid fa-diagram-project' },
                     { id: 'drive', name: 'Arsip Drive', icon: 'fa-brands fa-google-drive', driveAllowed: true }
                 ],
                 get visibleTabs() {
@@ -1760,6 +1440,7 @@
                 employees: [],
                 search: '',
                 searchCuti: '',
+                searchTupoksi: '',
                 filterStatusPegawai: 'semua',
                 filterProfesiPegawai: 'semua',
                 filterKgb: 'semua',
@@ -1767,9 +1448,7 @@
                 filterSatya: 'semua',
                 filterPak: 'semua',
                 filterPelatihan: 'semua',
-
-                tempAppName: '',
-                tempAppSubtitle: '',
+                tupoksiMap: {},
                 tempLogoType: 'image',
                 tempLogoValue: '',
                 printTimestamp: '',
@@ -1937,18 +1616,11 @@
                             this.driveFolders = JSON.parse(savedFolders);
                         } catch(e) {}
                     }
-                    if (!Array.isArray(this.driveFolders) || this.driveFolders.length === 0) {
-                        this.driveFolders = [
-                            { id: 'skCpns', name: 'SK CPNS', url: this.driveLinks.skCpns },
-                            { id: 'skPns', name: 'SK PNS', url: this.driveLinks.skPns },
-                            { id: 'skPangkat', name: 'SK Pangkat Terakhir', url: this.driveLinks.skPangkat },
-                            { id: 'skJabatan', name: 'SK Jabatan Terakhir', url: this.driveLinks.skJabatan },
-                            { id: 'kp4', name: 'KP4', url: this.driveLinks.kp4 },
-                            { id: 'skp', name: 'SKP', url: this.driveLinks.skp },
-                            { id: 'pelatihan', name: 'Sertifikat Pelatihan', url: this.driveLinks.pelatihan },
-                            { id: 'ijasah', name: 'Ijasah', url: this.driveLinks.ijasah },
-                            { id: 'dokLain', name: 'Dok Lain', url: this.driveLinks.dokLain }
-                        ];
+                    const savedTupoksi = localStorage.getItem('sikep_tupoksi_integrasi_map');
+                    if (savedTupoksi) {
+                        try {
+                            this.tupoksiMap = JSON.parse(savedTupoksi);
+                        } catch(e) {}
                     }
 
                     // Tanamkan tautan CSV Google Spreadsheet secara permanen ke aplikasi
@@ -1966,7 +1638,9 @@
                     this.savedAdminUser = localStorage.getItem('sikep_admin_user') || 'Simak';
                     this.savedAdminPass = localStorage.getItem('sikep_admin_pass') || 'Rahasia29317!';
                     this.savedExporterUser = localStorage.getItem('sikep_exporter_user') || 'Simak';
-                    this.savedExporterPass = localStorage.getItem('sikep_exporter_pass') || 'Kerjo1234567';
+                    const storedExporterPass = localStorage.getItem('sikep_exporter_pass');
+                    this.savedExporterPass = (!storedExporterPass || storedExporterPass === 'Kerjo1234567') ? 'Kerjo12345678' : storedExporterPass;
+                    localStorage.setItem('sikep_exporter_pass', this.savedExporterPass);
                     this.savedViewerUser = localStorage.getItem('sikep_viewer_user') || 'Simak';
                     this.savedViewerPass = localStorage.getItem('sikep_viewer_pass') || 'Simak 1234567';
                     
@@ -2168,7 +1842,9 @@
                                     noSkCpns: clean(38) || '',
                                     noSkPns: clean(39) || '',
                                     noSkPangkat: clean(40) || '',
-                                    noSkJabatan: clean(41) || ''
+                                    noSkJabatan: clean(41) || '',
+                                    tupoksi: clean(42) || '',
+                                    integrasi: clean(43) || ''
                                 }));
                             }
                             if (newEmps.length > 0) {
@@ -2227,6 +1903,8 @@
                         pakJabatan: emp.pakJabatan || '0',
                         targetPakJabatan: emp.targetPakJabatan || '0',
                         formasiJabatan: emp.formasiJabatan || 'Tersedia',
+                        tupoksi: emp.tupoksi || '',
+                        integrasi: emp.integrasi || '',
                         existingPelatihanItems: emp.pelatihanItems ? JSON.parse(JSON.stringify(emp.pelatihanItems)) : [],
                         newTraining: { nama: '', penyelenggara: '', tglMulai: '', tglSelesai: '', jpl: '', skp: '' }
                     };
@@ -2238,6 +1916,7 @@
                     else if (section === 'satya') this.specificTitle = 'Edit Piagam Satyalancana (Kolom AC-AE)';
                     else if (section === 'kppak') this.specificTitle = 'Edit PAK KP & Jabatan (Kolom AF-AJ)';
                     else if (section === 'pelatihan') this.specificTitle = 'Kelola Pelatihan Pegawai (Kolom AL)';
+                    else if (section === 'tupoksi') this.specificTitle = 'Edit Tupoksi & Integrasi Pegawai';
 
                     this.openSpecificModal = true;
                 },
@@ -2273,6 +1952,16 @@
                         updatedRaw.pakJabatan = this.editForm.pakJabatan;
                         updatedRaw.targetPakJabatan = this.editForm.targetPakJabatan;
                         updatedRaw.formasiJabatan = this.editForm.formasiJabatan;
+                    } else if (this.activeSection === 'tupoksi') {
+                        updatedRaw.tupoksi = (this.editForm.tupoksi || '').trim();
+                        updatedRaw.integrasi = (this.editForm.integrasi || '').trim();
+                        if (updatedRaw.nip) {
+                            this.tupoksiMap[updatedRaw.nip] = {
+                                tupoksi: updatedRaw.tupoksi,
+                                integrasi: updatedRaw.integrasi
+                            };
+                            localStorage.setItem('sikep_tupoksi_integrasi_map', JSON.stringify(this.tupoksiMap));
+                        }
                     } else if (this.activeSection === 'pelatihan') {
                         let currentItems = Array.isArray(this.editForm.existingPelatihanItems) ? [...this.editForm.existingPelatihanItems] : [];
                         currentItems = currentItems.filter(it => it && it.nama && it.nama !== '-');
@@ -2460,6 +2149,9 @@
                     const sipStatus = this.calcSipStatus(emp.expSip);
                     const cleanProfesi = this.normalizeProfesi(emp.profesi);
                     const cleanJk = this.normalizeGender(emp.jk);
+                    const localTi = (emp.nip && this.tupoksiMap && this.tupoksiMap[emp.nip]) ? this.tupoksiMap[emp.nip] : {};
+                    const finalTupoksi = (emp.tupoksi && emp.tupoksi.trim() !== '' && emp.tupoksi.trim() !== '-') ? emp.tupoksi.trim() : (localTi.tupoksi || '');
+                    const finalIntegrasi = (emp.integrasi && emp.integrasi.trim() !== '' && emp.integrasi.trim() !== '-') ? emp.integrasi.trim() : (localTi.integrasi || '');
                     let items = [];
                     if (Array.isArray(emp.pelatihanItems)) items = emp.pelatihanItems;
                     else if (emp.pelatihanRaw !== undefined) items = this.parseTrainingRaw(emp.pelatihanRaw);
@@ -2468,6 +2160,8 @@
                         ...emp,
                         jk: cleanJk,
                         profesi: cleanProfesi,
+                        tupoksi: finalTupoksi,
+                        integrasi: finalIntegrasi,
                         siklusKgb: kgbInfo.siklus,
                         nextKgbBulanTahun: kgbInfo.bulanTahun,
                         statusSip: sipStatus,
@@ -2599,6 +2293,15 @@
                                 const strList = list.length > 0 ? list.map((it, idx) => `${idx + 1}. ${it.nama} (${it.penyelenggara || '-'})`).join('\n') : '-';
                                 return [i + 1, e.nama, e.profesi, strList, this.getTotalJpl(e) + ' JPL', this.getTotalSkp(e) + ' SKP'];
                             });
+                        } else if (this.activeTab === 'tupoksi') {
+                            head = [['No', 'Nama Lengkap', 'Profesi / Jabatan', 'Tupoksi Utama', 'Tugas Integrasi / Klaster']];
+                            body = this.filteredTupoksiPegawai.map((e, i) => [
+                                i + 1,
+                                e.nama,
+                                `${e.profesi || '-'} / ${e.jabatan || '-'}`,
+                                e.tupoksi || '-',
+                                e.integrasi || '-'
+                            ]);
                         }
 
                         doc.autoTable({
@@ -2685,7 +2388,7 @@
                     const adminUser = (this.savedAdminUser || 'Simak').trim().toLowerCase();
                     const adminPass = (this.savedAdminPass || 'Rahasia29317!').trim();
                     const exporterUser = (this.savedExporterUser || 'Simak').trim().toLowerCase();
-                    const exporterPass = (this.savedExporterPass || 'Kerjo1234567').trim();
+                    const exporterPass = (this.savedExporterPass || 'Kerjo12345678').trim();
                     const viewerUser = (this.savedViewerUser || 'Simak').trim().toLowerCase();
                     const viewerPass = (this.savedViewerPass || 'Simak 1234567').trim();
 
@@ -2723,7 +2426,7 @@
                     this.savedAdminUser = this.newUsername.trim() || 'Simak';
                     this.savedAdminPass = this.newPassword;
                     this.savedExporterUser = this.newExporterUser.trim() || 'Simak';
-                    this.savedExporterPass = this.newExporterPass || 'Kerjo1234567';
+                    this.savedExporterPass = this.newExporterPass || 'Kerjo12345678';
                     this.savedViewerUser = this.newViewerUser.trim() || 'Simak';
                     this.savedViewerPass = this.newViewerPass || 'Simak 1234567';
 
@@ -2785,6 +2488,8 @@
                             noSip: 'SIP-3404/DOK/2028', expSip: '2028-12-31', noStr: 'STR-3404/DOK/2099', expStr: 'Seumur Hidup',
                             kuotaCuti: 12, cutiTerpakai: 3, piagam10: '123/SATYA/10/2015', piagam20: '456/SATYA/20/2025', piagam30: '',
                             pakPangkat: '510.500', targetPakPangkat: '500.000', pakJabatan: '510.500', targetPakJabatan: '550.000', formasiJabatan: 'Tersedia',
+                            tupoksi: 'Pelayanan kesehatan gigi dan mulut UKP/UKM',
+                            integrasi: 'PJ Klaster Kesehatan Ibu & Anak, Tim Mutu Klinis',
                             pelatihanItems: [
                                 { nama: 'Pelatihan Akreditasi FKTP', penyelenggara: 'Bapelkes DIY', tglMulai: '2025-04-10', tglSelesai: '2025-04-14', jpl: '32', skp: '4' },
                                 { nama: 'Workshop Keselamatan Pasien & PPI', penyelenggara: 'Dinas Kesehatan Kota Yogyakarta', tglMulai: '2025-09-12', tglSelesai: '2025-09-13', jpl: '16', skp: '2.5' }
@@ -2900,6 +2605,18 @@
                         return list.filter(e => this.getValidPelatihan(e).some(it => `${it.nama || ''} ${it.tglMulai || ''} ${it.tglSelesai || ''}`.includes(targetYear)));
                     }
                     return list;
+                },
+                get filteredTupoksiPegawai() {
+                    let list = this.filteredPegawai;
+                    if (!this.searchTupoksi) return list;
+                    const q = this.searchTupoksi.toLowerCase();
+                    return list.filter(e =>
+                        (e.nama && e.nama.toLowerCase().includes(q)) ||
+                        (e.profesi && e.profesi.toLowerCase().includes(q)) ||
+                        (e.jabatan && e.jabatan.toLowerCase().includes(q)) ||
+                        (e.tupoksi && e.tupoksi.toLowerCase().includes(q)) ||
+                        (e.integrasi && e.integrasi.toLowerCase().includes(q))
+                    );
                 }
             };
         }
